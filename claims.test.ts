@@ -81,6 +81,18 @@ test("releasing one of two registrations of the same claim leaves the other", as
   expect(await ownerOf(claims.all(), note)).toBe(same);
 });
 
+// "concretely, the read intelligence line becomes the extension of this, like it's home, for when you are looking at pbt that we know rituals performed under."
+test("a home claim is asked after every other, whenever it was made", async () => {
+  const claims = new Claims();
+  const home: Claim = { takes: () => true, draw, home: true };
+  const pbt: Claim = { takes: (file) => file.path.endsWith(".pbt.md"), draw };
+  claims.add(home);
+  claims.add(pbt);
+  const ritual = { path: "controls/rca.pbt.md", extension: "md" } as unknown as TFile;
+  expect(await ownerOf(claims.all(), ritual)).toBe(pbt);
+  expect(await ownerOf(claims.all(), note)).toBe(home);
+});
+
 test("a claim without takes or draw is refused when it is made", () => {
   const claims = new Claims();
   expect(() => claims.add({ takes: () => true } as unknown as Claim)).toThrow("a claim says how it draws: draw(el, file, view)");
