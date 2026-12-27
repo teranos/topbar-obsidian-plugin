@@ -72,6 +72,15 @@ test("a claim released is asked no more", async () => {
   expect(await ownerOf(claims.all(), note)).toBe(two);
 });
 
+test("releasing one of two registrations of the same claim leaves the other", async () => {
+  const claims = new Claims();
+  const same: Claim = { takes: async () => true, draw };
+  const first = claims.add(same);
+  claims.add(same);
+  first();
+  expect(await ownerOf(claims.all(), note)).toBe(same);
+});
+
 test("a claim without takes or draw is refused when it is made", () => {
   const claims = new Claims();
   expect(() => claims.add({ takes: () => true } as unknown as Claim)).toThrow("a claim says how it draws: draw(el, file, view)");
