@@ -41,19 +41,21 @@ export async function ownerOf(claims: readonly Claim[], file: TFile): Promise<Cl
 
 /** The claims made, in the order they were made. */
 export class Claims {
-  made: Claim[] = [];
+  // 「[Opus 5.5] One registration each, so the same claim made twice is released once per release.」
+  made: { claim: Claim }[] = [];
 
   /** Make a claim; what it answers releases it. */
   add(claim: Claim): () => void {
     if (!claim || typeof claim.takes !== "function") throw new Error("a claim says which notes it takes: takes(file)");
     if (typeof claim.draw !== "function") throw new Error("a claim says how it draws: draw(el, file, view)");
-    this.made.push(claim);
+    const made = { claim };
+    this.made.push(made);
     return () => {
-      this.made = this.made.filter((c) => c !== claim);
+      this.made = this.made.filter((m) => m !== made);
     };
   }
 
   all(): Claim[] {
-    return [...this.made];
+    return this.made.map((m) => m.claim);
   }
 }

@@ -12,6 +12,8 @@ export type { Claim } from "./claims.ts";
 export default class Topbar extends Plugin {
   claims = new Claims();
   shown: object | null = null;
+  // 「[Opus 5.5] The lines drawn, wherever they are: a pop-out window's are in its own document.」
+  lines = new Set<HTMLElement>();
 
   override async onload(): Promise<void> {
     define();
@@ -20,7 +22,14 @@ export default class Topbar extends Plugin {
   }
 
   override onunload(): void {
-    document.querySelectorAll(".topbar").forEach((el) => el.remove());
+    // 「[Opus 5.5] What is still being asked draws nothing once topbar is off.」
+    this.shown = null;
+    this.clear();
+  }
+
+  clear(): void {
+    for (const line of this.lines) line.remove();
+    this.lines.clear();
   }
 
   /** What another plugin calls to claim the line; what it answers releases the claim. */
@@ -34,18 +43,20 @@ export default class Topbar extends Plugin {
   }
 
   async show(): Promise<void> {
-    document.querySelectorAll(".topbar").forEach((el) => el.remove());
+    this.clear();
+    // 「[Opus 5.5] Asked before anything else, so whatever an earlier ask still awaits is stale, a note or none.」
+    const asked = {};
+    this.shown = asked;
     const view = this.app.workspace.getActiveViewOfType(MarkdownView);
     const file = view?.file;
     if (!view || !file) return;
-    const asked = {};
-    this.shown = asked;
     const owner = await ownerOf(this.claims.all(), file);
-    if (this.shown !== asked || !owner) return;
+    if (this.shown !== asked || !owner || view.file !== file) return;
     const header = view.containerEl.querySelector(".view-header");
     if (!header) return;
     const el = createDiv({ cls: "topbar" });
     header.after(el);
+    this.lines.add(el);
     if (owner instanceof SacredError) return this.failed(el, owner);
     try {
       await owner.draw(el, file, view);
