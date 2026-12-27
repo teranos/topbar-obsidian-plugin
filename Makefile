@@ -6,7 +6,8 @@ node_modules: package.json bun.lock
 
 test: node_modules ## Run topbar's tests, and check its types
 	@bun test
-	@bun run --silent check
+	@# 「[Opus 5.5] In `bun run` a script's shell is i386 on this M1, and node there asks TypeScript for its x64 tsc; with --bun, bun is the node, as arm64.」
+	@bun --bun run --silent check
 
 main.js: node_modules main.ts claims.ts
 	@bun run --silent build
