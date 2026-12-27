@@ -7,6 +7,8 @@ import { from, pass, SacredError } from "sacred-error";
 export interface Claim {
   takes(file: TFile): boolean | Promise<boolean>;
   draw(el: HTMLElement, file: TFile, view: MarkdownView): void | Promise<void>;
+  /** 「[Opus 5.5] Asked after every other claim: it draws where no other takes the note.」 */
+  home?: boolean | undefined;
 }
 
 const topbar = from("topbar");
@@ -56,6 +58,7 @@ export class Claims {
   }
 
   all(): Claim[] {
-    return this.made.map((m) => m.claim);
+    const all = this.made.map((m) => m.claim);
+    return [...all.filter((c) => !c.home), ...all.filter((c) => c.home)];
   }
 }
