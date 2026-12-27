@@ -13,5 +13,8 @@
     "@types/bun": "^1.5.0",
     "obsidian": "^1.16.0",
     "typescript": "^7.1.2"
+  },
+  "dependencies": {
+    "sacred-error": "github:teranos/sacred-error"
   }
 }

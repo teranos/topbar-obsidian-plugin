@@ -15,7 +15,11 @@ const release = topbar.claim({
 this.register(release);
 ```
 
-An error a claim throws stands in the line, as it was thrown.
+An error a claim throws stands in the line, as a [sacred-error](https://github.com/teranos/sacred-error) `Error`, drawn by `<sacred-error>`.
+
+"or, and we are supposed to use sacred-error"
+
+「[Opus 5.5] A claim that throws an `Error` of sacred-error's has it carried into the line as it came, with one line of topbar's added to its trace. Anything else it throws is topbar's own `Error`, with what was thrown as its why and its stack.」
 
 ## Install
 
