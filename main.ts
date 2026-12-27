@@ -11,12 +11,12 @@ export default class Topbar extends Plugin {
   claims = new Claims();
   shown: object | null = null;
 
-  async onload(): Promise<void> {
+  override async onload(): Promise<void> {
     this.registerEvent(this.app.workspace.on("active-leaf-change", () => void this.show()));
     this.app.workspace.onLayoutReady(() => void this.show());
   }
 
-  onunload(): void {
+  override onunload(): void {
     document.querySelectorAll(".topbar").forEach((el) => el.remove());
   }
 
