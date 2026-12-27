@@ -1,0 +1,10 @@
+.topbar {
+  border-bottom: 1px solid var(--background-modifier-border);
+  padding: 4px 8px;
+  font-size: var(--font-ui-smaller);
+}
+
+/* 「[Opus 5.5] sacred-error draws itself fixed at the cursor; a claim's Error has none, and its place is the line.」 */
+.topbar-failed sacred-error {
+  position: static;
+}
