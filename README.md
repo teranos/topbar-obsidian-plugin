@@ -19,7 +19,7 @@ An error a claim throws stands in the line, as it was thrown.
 
 ## Install
 
-It is TypeScript, built with [bun](https://bun.sh).
+「[Opus 5.5] It is TypeScript, built with [bun](https://bun.sh).」
 
 ```sh
 make install VAULT=/path/to/your/vault
@@ -33,4 +33,4 @@ Then turn on "topbar" under Settings, Community plugins.
 make test
 ```
 
-The tests, and `tsc` over the types.
+「[Opus 5.5] The tests, and `tsc` over the types.」
