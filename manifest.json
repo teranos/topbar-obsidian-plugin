@@ -1,0 +1,9 @@
+{
+  "id": "topbar",
+  "name": "topbar",
+  "version": "0.1.0",
+  "minAppVersion": "1.4.0",
+  "description": "A line under a note's header, for the plugin that knows the note.",
+  "author": "teranos",
+  "isDesktopOnly": false
+}

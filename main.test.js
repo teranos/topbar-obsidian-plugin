@@ -38,8 +38,8 @@ test("an error a claim throws is that claim's line, to stand in it", async () =>
 
 test("a claim released is asked no more", async () => {
   const claims = new Claims();
-  const one = { takes: async () => true };
-  const two = { takes: async () => true };
+  const one = { takes: async () => true, draw: () => {} };
+  const two = { takes: async () => true, draw: () => {} };
   const release = claims.add(one);
   claims.add(two);
   assert.equal(await ownerOf(claims.all(), note), one);

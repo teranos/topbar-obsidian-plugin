@@ -1,0 +1,11 @@
+.topbar {
+  border-bottom: 1px solid var(--background-modifier-border);
+  padding: 4px 8px;
+  font-size: var(--font-ui-smaller);
+}
+
+.topbar-failed {
+  color: var(--text-error);
+  font-family: var(--font-monospace);
+  white-space: pre-wrap;
+}
