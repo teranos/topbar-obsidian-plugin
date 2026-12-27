@@ -2,8 +2,10 @@
 //
 // 「[Opus 5.5] A line under a note's header, for the plugin that knows the note. Plugins claim it:」
 // 「[Opus 5.5] the first claim that takes the note draws in it, and a note nobody takes has none.」
-import { MarkdownView, Plugin, type TFile } from "obsidian";
-import { Claims, ownerOf, type Claim } from "./claims.ts";
+import { MarkdownView, Plugin } from "obsidian";
+import { SacredError } from "sacred-error";
+import { define, type SacredErrorElement } from "sacred-error/element";
+import { Claims, failed, ownerOf, type Claim } from "./claims.ts";
 
 export type { Claim } from "./claims.ts";
 
@@ -12,6 +14,7 @@ export default class Topbar extends Plugin {
   shown: object | null = null;
 
   override async onload(): Promise<void> {
+    define();
     this.registerEvent(this.app.workspace.on("active-leaf-change", () => void this.show()));
     this.app.workspace.onLayoutReady(() => void this.show());
   }
@@ -43,19 +46,22 @@ export default class Topbar extends Plugin {
     if (!header) return;
     const el = createDiv({ cls: "topbar" });
     header.after(el);
-    if ("error" in owner) return this.failed(el, file, owner.error);
+    if (owner instanceof SacredError) return this.failed(el, owner);
     try {
       await owner.draw(el, file, view);
-    } catch (error) {
-      this.failed(el, file, error);
+    } catch (thrown) {
+      this.failed(el, failed(thrown, `a claim could not draw the line of ${file.path}`, file.path));
     }
   }
 
-  /** An error a claim threw, in the line, as it was thrown. */
-  failed(el: HTMLElement, file: TFile, error: unknown): void {
-    console.error(`topbar: ${file.path}:`, error);
+  /** The Error a claim brought about, drawn in the line by sacred-error. */
+  failed(el: HTMLElement, error: SacredError): void {
+    console.error("topbar:", error.toJSON());
     el.empty();
     el.addClass("topbar-failed");
-    el.setText(error instanceof Error && error.stack ? error.stack : String(error));
+    // 「[Opus 5.5] Made in the window that defined <sacred-error>, so it is drawn wherever the line is.」
+    const drawn = document.createElement("sacred-error") as SacredErrorElement;
+    el.appendChild(drawn);
+    drawn.error = error;
   }
 }

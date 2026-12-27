@@ -1,5 +1,7 @@
 // 「[Opus 5.5] Which plugin a note's line is: the first claim that takes the note.」
+// "or, and we are supposed to use sacred-error"
 import type { MarkdownView, TFile } from "obsidian";
+import { from, pass, SacredError } from "sacred-error";
 
 /** What a plugin gives to claim the line: which notes it takes, and how it draws for one. */
 export interface Claim {
@@ -7,19 +9,31 @@ export interface Claim {
   draw(el: HTMLElement, file: TFile, view: MarkdownView): void | Promise<void>;
 }
 
-/** A claim that threw while it was asked, with what it threw. */
-export interface Failed {
-  claim: Claim;
-  error: unknown;
+const topbar = from("topbar");
+
+/**
+ * What a claim threw, as the Error that stands in the line. A sacred-error is
+ * carried on as it came, with this one line added; anything else is topbar's.
+ */
+export function failed(thrown: unknown, title: string, region?: string): SacredError {
+  if (thrown instanceof SacredError) return pass(thrown, `topbar: ${title}`);
+  const stack = thrown instanceof Error ? thrown.stack : undefined;
+  return topbar.make({
+    severity: "error",
+    context: region === undefined ? { surface: "topbar" } : { surface: "topbar", region },
+    title,
+    why: thrown instanceof Error ? thrown.message : String(thrown),
+    ...(stack === undefined ? {} : { js_stack: stack }),
+  });
 }
 
-/** The claim whose line a note is, else null. A claim that throws is the note's, with its error. */
-export async function ownerOf(claims: readonly Claim[], file: TFile): Promise<Claim | Failed | null> {
+/** The claim whose line a note is, else null. A claim that throws is the note's, as its Error. */
+export async function ownerOf(claims: readonly Claim[], file: TFile): Promise<Claim | SacredError | null> {
   for (const claim of claims) {
     try {
       if (await claim.takes(file)) return claim;
-    } catch (error) {
-      return { claim, error };
+    } catch (thrown) {
+      return failed(thrown, `a claim could not say whether it takes ${file.path}`, file.path);
     }
   }
   return null;
