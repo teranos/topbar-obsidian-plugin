@@ -6,7 +6,7 @@ A line under a note's header, in Obsidian, that belongs to whichever plugin know
 
 A plugin claims the line with two things: whether it takes a note, and how it draws in the line when it does. The first claim that takes the note draws. A note nobody takes has no line.
 
-```js
+```ts
 const topbar = this.app.plugins.plugins.topbar;
 const release = topbar.claim({
   takes: async (file) => file.extension === "md",
@@ -19,6 +19,8 @@ An error a claim throws stands in the line, as it was thrown.
 
 ## Install
 
+It is TypeScript, built with [bun](https://bun.sh).
+
 ```sh
 make install VAULT=/path/to/your/vault
 ```
@@ -30,3 +32,5 @@ Then turn on "topbar" under Settings, Community plugins.
 ```sh
 make test
 ```
+
+The tests, and `tsc` over the types.
