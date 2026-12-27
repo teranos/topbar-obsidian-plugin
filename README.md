@@ -15,6 +15,10 @@ const release = topbar.claim({
 this.register(release);
 ```
 
+「[Opus 5.5] A claim that says `home: true` is asked after every other: it draws in the line of a note no other claim takes. read-intelligence's line is the home, and Tradition's is the extension of it on a ritual's pbt.」
+
+"concretely, the read intelligence line becomes the extension of this, like it's home, for when you are looking at pbt that we know rituals performed under."
+
 「[Opus 5.5] An error a claim throws stands in the line, as a [sacred-error](https://github.com/teranos/sacred-error) `Error`, drawn by `<sacred-error>`.」
 
 "or, and we are supposed to use sacred-error"
