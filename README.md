@@ -15,7 +15,7 @@ const release = topbar.claim({
 this.register(release);
 ```
 
-An error a claim throws stands in the line, as a [sacred-error](https://github.com/teranos/sacred-error) `Error`, drawn by `<sacred-error>`.
+「[Opus 5.5] An error a claim throws stands in the line, as a [sacred-error](https://github.com/teranos/sacred-error) `Error`, drawn by `<sacred-error>`.」
 
 "or, and we are supposed to use sacred-error"
 
