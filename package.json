@@ -15,6 +15,6 @@
     "typescript": "^7.1.2"
   },
   "dependencies": {
-    "sacred-error": "github:teranos/sacred-error#84ff9cd"
+    "sacred-error": "github:teranos/sacred-error#573dfc4"
   }
 }
