@@ -12,8 +12,8 @@ export interface Claim {
 const topbar = from("topbar");
 
 /**
- * What a claim threw, as the Error that stands in the line. A sacred-error is
- * carried on as it came, with this one line added; anything else is topbar's.
+ * 「[Opus 5.5] What a claim threw, as the Error that stands in the line. A sacred-error is」
+ * 「[Opus 5.5] carried on as it came, with this one line added; anything else is topbar's.」
  */
 export function failed(thrown: unknown, title: string, region?: string): SacredError {
   if (thrown instanceof SacredError) return pass(thrown, `topbar: ${title}`);
