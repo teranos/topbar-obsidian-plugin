@@ -1,7 +1,8 @@
 // 「[Opus 5.5] bun test」
 import { expect, test } from "bun:test";
 import type { TFile } from "obsidian";
-import { Claims, ownerOf, type Claim } from "./claims.ts";
+import { from, SacredError } from "sacred-error";
+import { Claims, failed, ownerOf, type Claim } from "./claims.ts";
 
 const note = { path: "a.md", extension: "md" } as unknown as TFile;
 const draw = () => {};
@@ -23,7 +24,8 @@ test("a claim may answer at once, without a promise", async () => {
   expect(await ownerOf([sure], note)).toBe(sure);
 });
 
-test("an error a claim throws is that claim's line, to stand in it", async () => {
+// "or, and we are supposed to use sacred-error"
+test("an error a claim throws is the line's, as a sacred-error", async () => {
   const broken: Claim = {
     takes: async () => {
       throw new Error("cannot read the store");
@@ -31,9 +33,32 @@ test("an error a claim throws is that claim's line, to stand in it", async () =>
     draw,
   };
   const owner = await ownerOf([broken, { takes: async () => true, draw }], note);
-  if (!owner || !("error" in owner)) throw new Error(`the broken claim's error is not the line's: ${String(owner)}`);
-  expect((owner.error as Error).message).toBe("cannot read the store");
-  expect(owner.claim).toBe(broken);
+  if (!(owner instanceof SacredError)) throw new Error(`the broken claim's error is not the line's: ${String(owner)}`);
+  expect(owner.why).toBe("cannot read the store");
+  expect(owner.title).toBe("a claim could not say whether it takes a.md");
+  expect(owner.context.surface).toBe("topbar");
+  expect(owner.context.region).toBe("a.md");
+  expect(owner.before.some((line) => line.source === "js_stack" && (line.message ?? "").includes("cannot read the store"))).toBe(true);
+});
+
+test("a sacred-error a claim throws is carried as it came, with topbar's line in its trace", () => {
+  const thrown = from("tradition").make({ severity: "warn", context: { surface: "tradition" }, title: "no run says its version", why: "the store has none" });
+  const carried = failed(thrown, "a claim could not draw the line of a.md");
+  expect(carried.id).toBe(thrown.id);
+  expect(carried.title).toBe("no run says its version");
+  expect(carried.severity).toBe("warn");
+  expect(carried.trace?.at(-1)).toBe("topbar: a claim could not draw the line of a.md");
+});
+
+test("what a claim throws that is no Error is kept whole", () => {
+  const made = failed("a string, thrown", "a claim could not draw the line of a.md");
+  expect(made.why).toBe("a string, thrown");
+  expect(made.title).toBe("a claim could not draw the line of a.md");
+});
+
+test("a claim with an error of its own that takes the note is the line's, not a failure", async () => {
+  const told = { takes: () => true, draw, error: "metadata" } as Claim;
+  expect(await ownerOf([told], note)).toBe(told);
 });
 
 test("a claim released is asked no more", async () => {
